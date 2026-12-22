@@ -282,6 +282,11 @@ simpleviz port `7370-7469` to `https://bos.home.arpa:8370-8469`, with the login
 at `https://bos.home.arpa:8360`. Logins: `set-auth.sh <user>`. URLs:
 `gateway-servers.sh`.
 
+your-slopness (port `4321`) is behind the
+same login at `https://bos.home.arpa:5321`; open it by the token link
+`gateway-servers.sh` prints. It hands out shells, so the login guards those too.
+More local servers: `EXTRA_PORTS="4321 …" setup.sh`.
+
 It keeps Omarchy's Docker stance: it does not add you to the `docker` group and
 goes through `sudo docker` unless you took the sudoless opt-in. It does enable
 `docker.service` at boot, because with only `docker.socket` the Authelia
