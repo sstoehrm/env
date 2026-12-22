@@ -15,6 +15,8 @@
 #                   other clients need one too (printed at the end).
 #   POLICY          one_factor (default) or two_factor (password + TOTP)
 #   FORCE=1         regenerate the certificate
+#   EXTRA_PORTS     other local servers to put behind the login (default 4321,
+#                   your-slopness, reached on 5321)
 #   OFFSET          shifts the public ports (default 1000: 7370-7469 -> 8370-8469)
 #   PORTAL_PORT     the login portal's port (default 8360)
 #
@@ -118,5 +120,6 @@ echo "      zuweisen') keeps that line valid."
 if command -v ufw >/dev/null && sudo ufw status | grep -q '^Status: active'; then
   echo "NOTE  ufw is active; to reach the gateway from other hosts:"
   echo "      sudo ufw allow $PORTAL_PORT/tcp && sudo ufw allow $(( 7370 + OFFSET )):$(( 7469 + OFFSET ))/tcp"
+  for port in ${EXTRA_PORTS-4321}; do echo "      sudo ufw allow $(( port + OFFSET ))/tcp"; done
 fi
 echo "LOGIN https://$GATEWAY_DOMAIN:$PORTAL_PORT"
