@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# List the running simpleviz servers, and your-slopness, with their
-# gateway URLs.
+# List the running simpleviz servers, your-slopness and the game Framework,
+# with their gateway URLs.
 #
 # usage: gateway-servers.sh [domain]
 #
@@ -12,6 +12,17 @@ set -euo pipefail
 
 host="${1:-${GATEWAY_DOMAIN:-bos.home.arpa}}"
 offset="${OFFSET:-1000}"
+
+# the game leaves its URL and folder in files of the same form; one that was
+# killed leaves them behind, so ask. The URL goes to curl by stdin: its
+# arguments show in ps, and the token is a secret.
+games() {
+  local f url dir
+  for f in "${XDG_STATE_HOME:-$HOME/.local/state}"/framework/servers/*; do
+    [[ -f "$f" ]] && read -r url dir < "$f" || continue
+    if printf 'url = "%s/"\n' "$url" | curl -sf -m 2 -o /dev/null -K -; then echo "$url $dir"; fi
+  done
+}
 
 # your-slopness (repos/private/your-slopness, port 4321) logs in by a token link,
 # kept in its data folder. Asked by stdin like this because curl's arguments
@@ -25,7 +36,7 @@ slopness() {
 }
 
 slopness
-simpleviz servers | while read -r url file; do
+{ simpleviz servers; games; } | while read -r url file; do
   if [[ "$url" =~ ^http://localhost:([0-9]+)/([^/]+)$ ]]; then
     port="${BASH_REMATCH[1]}"
     token="${BASH_REMATCH[2]}"

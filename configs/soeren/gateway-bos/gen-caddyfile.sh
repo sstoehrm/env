@@ -10,9 +10,10 @@
 # (default OFFSET 1000 -> 8370-8469). Paths pass through untouched: the
 # token redirect is an absolute /<token>/, so no prefix routing.
 #
-# EXTRA_PORTS (default "4321": your-slopness in repos/private/your-slopness) get
-# the same block. A server behind one must guard itself as simpleviz does:
-# 127.0.0.1 only, a secret token in the path or a cookie, Host and Origin checked.
+# EXTRA_PORTS (default "4321 7800": your-slopness in repos/private/your-slopness
+# and the game Framework in repos/private/oxysim) get the same block. A server
+# behind one must guard itself as simpleviz does: 127.0.0.1 only, a secret
+# token in the path or a cookie, Host and Origin checked.
 #
 # Login: the Authelia portal is https://<domain>:$PORTAL_PORT (default
 # 8360). Every other request reaches simpleviz only after forward_auth has
@@ -34,7 +35,7 @@ key="${2:?$usage}"
 first="${SIMPLEVIZ_FIRST_PORT:-7370}"
 last="${SIMPLEVIZ_LAST_PORT:-7469}"
 offset="${OFFSET:-1000}"
-read -ra extra <<< "${EXTRA_PORTS-4321}"
+read -ra extra <<< "${EXTRA_PORTS-4321 7800}"
 portal_port="${PORTAL_PORT:-8360}"
 authelia="${AUTHELIA_UPSTREAM:-127.0.0.1:9091}"
 
