@@ -1,7 +1,8 @@
 ---
 # Herdr — terminal workspace manager that takes tmux's place as the multiplexer.
-# Installs the binary via the official installer (to ~/.local/bin) and swaps the
-# .bashrc autostart from tmux to herdr. Its config lives in
+# Installs the binary via the official installer (to ~/.local/bin). It is not
+# autostarted: run `herdr` to attach to (or start) the persistent session. Any
+# tmux or herdr autostart in .bashrc is removed. Its config lives in
 # configs/soeren/herdr/config.toml (deployed by copy-config-soeren.yml).
 - name: Herdr
   hosts: localhost
@@ -29,7 +30,7 @@
         executable: /bin/bash
       when: not herdr_check.stat.exists
 
-    # herdr replaces tmux as the multiplexer; both autostarting would nest them.
+    # herdr replaces tmux as the multiplexer; starting it inside tmux would nest them.
     - name: Remove tmux autostart from .bashrc
       blockinfile:
         path: "{{ user_home }}/.bashrc"
@@ -38,16 +39,21 @@
         create: yes
         mode: '0644'
 
-    - name: Add herdr autostart to .bashrc
+    # Earlier versions of this playbook started herdr from every interactive shell.
+    - name: Remove herdr autostart from .bashrc
       blockinfile:
         path: "{{ user_home }}/.bashrc"
         marker: "# {mark} HERDR AUTOSTART"
+        state: absent
+        create: yes
+        mode: '0644'
+
+    # Keeps `herdr` callable by name; this used to be part of the autostart block.
+    - name: Add ~/.local/bin to PATH in .bashrc
+      blockinfile:
+        path: "{{ user_home }}/.bashrc"
+        marker: "# {mark} HERDR PATH"
         block: |
-          # Attach to (or start) the persistent herdr session for interactive shells.
-          # HERDR_ENV is set inside herdr-managed panes; TMUX guard avoids nesting in tmux.
           case ":$PATH:" in *":$HOME/.local/bin:"*) ;; *) export PATH="$HOME/.local/bin:$PATH" ;; esac
-          if command -v herdr &> /dev/null && [ -z "$HERDR_ENV" ] && [ -z "$TMUX" ]; then
-              herdr
-          fi
         create: yes
         mode: '0644'
