@@ -319,8 +319,9 @@ same line pointing at this machine's LAN IP, and should trust
 - **No multiplexer autostart.** Nothing here claims your interactive shells.
   herdr is packaged by Omarchy and starts with its `h` alias; the `configs` step
   deploys `~/.config/herdr/config.toml` for when you do. If you are migrating
-  from `main`, it left a `# BEGIN TMUX AUTOSTART` block in your `.bashrc` — this
-  branch does not touch it, so remove it by hand if you don't want it.
+  from `main`, the `configs` step also removes the `# BEGIN HERDR AUTOSTART`
+  block it may have left in your `.bashrc`. A `# BEGIN TMUX AUTOSTART` block is
+  not touched, so remove it by hand if you don't want it.
 - **`.bashrc` blocks.** `ODIN_HOME` and the `~/lsp/bin` PATH entry live in
   `# BEGIN … / # END …` blocks — the same marker format Ansible's `blockinfile`
   used, so blocks left by the Ansible version are replaced rather than

@@ -7,6 +7,10 @@
 
 install_file "$CONFIGS_DIR/herdr/config.toml" "$HOME/.config/herdr/config.toml"
 
+# herdr is started by hand (`h`). The Ansible version on main used to start it
+# from .bashrc; drop that block if this machine was migrated from there.
+block_remove "$HOME/.bashrc" "HERDR AUTOSTART"
+
 # --- Neovim -------------------------------------------------------------
 #
 # omarchy-nvim owns ~/.config/nvim. This copies over it rather than replacing
