@@ -10,8 +10,10 @@ pkg ttf-firacode-nerd ttf-hack-nerd ttf-jetbrains-mono-nerd ttf-meslo-nerd
 
 if have mmdc; then
   skip "mermaid-cli already installed"
+elif ! have npm; then
+  # Optional, so a missing npm should not stop the steps after this one.
+  warn "npm not found, skipping mermaid-cli (run: ./install.sh nodejs neovim)"
 else
-  have npm || die "npm not found — run the nodejs step first"
   info "installing mermaid-cli"
   npm install -g @mermaid-js/mermaid-cli
   ok "mermaid-cli installed"
