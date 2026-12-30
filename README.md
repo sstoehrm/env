@@ -37,6 +37,7 @@ and the path is printed at the end of a run that touched anything.
 | Step | Preference key | Installs | How |
 | --- | --- | --- | --- |
 | `git-config` | `configure_git` | global `user.name` / `user.email` | `git config` |
+| `gh` | `install_gh` | GitHub CLI, signed in through the browser | pacman · `gh auth login` |
 | `ssh-key` | `setup_ssh_key` | `~/.ssh/id_ed25519`, added to GitHub | `ssh-keygen` · `gh ssh-key add` |
 
 | `ssh-agent` | `configure_ssh_agent` | OpenSSH agent, `SSH_AUTH_SOCK`, `AddKeysToAgent yes` | `systemctl --user` · file copy · `~/.ssh/config` block |
