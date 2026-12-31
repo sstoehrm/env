@@ -306,7 +306,8 @@ goes through `sudo docker` unless you took the sudoless opt-in. It does enable
 `docker.service` at boot, because with only `docker.socket` the Authelia
 container would stay down after a reboot until something touched Docker, and
 the gateway would refuse every request. Omarchy's `ufw` blocks the ports from
-other hosts until you allow them; the script prints the rule.
+other hosts until you allow them; the script prints a rule for the home LAN only
+(`LAN_NET`, default `192.168.178.0/24`).
 
 `bos.home.arpa` is a home-network name (RFC 8375) that never resolves publicly.
 The script adds it to this machine's `/etc/hosts`; every other client needs the

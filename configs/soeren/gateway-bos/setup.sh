@@ -23,6 +23,8 @@
 #                   game Framework, reached on 8800)
 #   OFFSET          shifts the public ports (default 1000: 7370-7469 -> 8370-8469)
 #   PORTAL_PORT     the login portal's port (default 8360)
+#   LAN_NET         who the printed ufw rule lets in (default 192.168.178.0/24,
+#                   the FRITZ!Box LAN; IPv4 only, so nothing opens on IPv6)
 #
 # Result: https://<domain>:<simpleviz port + OFFSET>/<token>/ reaches the
 # simpleviz server on <port> once logged in at https://<domain>:<PORTAL_PORT>;
@@ -44,6 +46,7 @@ CERT_DIR="/etc/caddy/gateway-$GATEWAY_NAME"
 CONFIG_DIR="$CERT_DIR/authelia"
 DATA_DIR="/var/lib/gateway-$GATEWAY_NAME-authelia"
 CADDYFILE=/etc/caddy/Caddyfile
+LAN_NET="${LAN_NET:-192.168.178.0/24}"
 
 if ! command -v caddy >/dev/null; then
   echo "INSTALL caddy"
@@ -130,8 +133,9 @@ echo "      means something is wrong instead of being routine."
 echo "      A fixed IP for this machine (FRITZ!Box: 'Immer die gleiche IPv4-Adresse"
 echo "      zuweisen') keeps that line valid."
 if command -v ufw >/dev/null && sudo ufw status | grep -q '^Status: active'; then
-  echo "NOTE  ufw is active; to reach the gateway from other hosts:"
-  echo "      sudo ufw allow $PORTAL_PORT/tcp && sudo ufw allow $(( 7370 + OFFSET )):$(( 7469 + OFFSET ))/tcp"
-  for port in ${EXTRA_PORTS-4321 7800}; do echo "      sudo ufw allow $(( port + OFFSET ))/tcp"; done
+  ports="$PORTAL_PORT,$(( 7370 + OFFSET )):$(( 7469 + OFFSET ))"
+  for port in ${EXTRA_PORTS-4321 7800}; do ports+=",$(( port + OFFSET ))"; done
+  echo "NOTE  ufw is active; to reach the gateway from other hosts in $LAN_NET:"
+  echo "      sudo ufw allow proto tcp from $LAN_NET to any port $ports"
 fi
 echo "LOGIN https://$GATEWAY_DOMAIN:$PORTAL_PORT"
