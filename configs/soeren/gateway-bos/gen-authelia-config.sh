@@ -14,7 +14,7 @@
 
 set -euo pipefail
 
-domain="${GATEWAY_DOMAIN:-bos.home.arpa}"
+domain="${GATEWAY_DOMAIN:-${GATEWAY_NAME:-bos}.home.arpa}"
 portal_port="${PORTAL_PORT:-8360}"
 policy="${POLICY:-one_factor}"
 
@@ -70,7 +70,7 @@ storage:
     path: /data/db.sqlite3
 
 # no mail server: one-time codes (e.g. for registering TOTP) land in this
-# file — read it with: sudo cat /var/lib/gateway-bos-authelia/notification.txt
+# file — read it with: sudo cat /var/lib/gateway-${GATEWAY_NAME:-bos}-authelia/notification.txt
 notifier:
   filesystem:
     filename: /data/notification.txt

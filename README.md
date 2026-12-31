@@ -283,6 +283,18 @@ simpleviz port `7370-7469` to `https://bos.home.arpa:8370-8469`, with the login
 at `https://bos.home.arpa:8360`. Logins: `set-auth.sh <user>`. URLs:
 `gateway-servers.sh`.
 
+That is the machine `bos`. The mini (`soeren-micro-m2`) has the same gateway as
+`mini.home.arpa`, on the same ports; run it there:
+
+```bash
+configs/soeren/gateway-mini/setup.sh
+```
+
+`gateway-mini/` holds only wrappers (`setup.sh`, `set-auth.sh`,
+`gateway-servers.sh`) that set `GATEWAY_NAME=mini` and call the `gateway-bos/`
+scripts, so read `mini` for `bos` in the names and paths of this section. Each
+machine has its own logins and certificate.
+
 your-slopness (port `4321`) is behind the
 same login at `https://bos.home.arpa:5321`; open it by the token link
 `gateway-servers.sh` prints. It hands out shells, so the login guards those too.

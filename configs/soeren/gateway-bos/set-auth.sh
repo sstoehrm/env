@@ -11,7 +11,7 @@
 
 set -euo pipefail
 
-CONFIG_DIR="${CONFIG_DIR:-/etc/caddy/gateway-bos/authelia}"
+CONFIG_DIR="${CONFIG_DIR:-/etc/caddy/gateway-${GATEWAY_NAME:-bos}/authelia}"
 CADDY="${CADDY:-caddy}"
 user="${1:-$USER}"
 

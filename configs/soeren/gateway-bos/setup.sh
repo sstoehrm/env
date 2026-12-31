@@ -9,7 +9,10 @@
 #   hostname, localhost and this machine's addresses (see gen-cert.sh)
 #
 # Env:
-#   GATEWAY_DOMAIN  name the gateway is reached by (default bos.home.arpa, a
+#   GATEWAY_NAME    which gateway this is (default bos): names the domain, the
+#                   folders and the container; ../gateway-mini sets mini
+#   GATEWAY_DOMAIN  name the gateway is reached by (default
+#                   <GATEWAY_NAME>.home.arpa, a
 #                   home-network name that never resolves publicly, RFC 8375;
 #                   must contain a dot). This machine gets an /etc/hosts entry;
 #                   other clients need one too (printed at the end).
@@ -26,19 +29,20 @@
 # one login covers every port. List the URLs with ./gateway-servers.sh.
 #
 # Writes /etc/caddy/Caddyfile (the previous one is kept as Caddyfile.bak.<time>),
-# /etc/caddy/gateway-bos/gateway.{crt,key}, /etc/caddy/gateway-bos/authelia/
-# (configuration, logins, secrets made once) and /var/lib/gateway-bos-authelia
+# /etc/caddy/gateway-<name>/gateway.{crt,key}, /etc/caddy/gateway-<name>/authelia/
+# (configuration, logins, secrets made once) and /var/lib/gateway-<name>-authelia
 # (Authelia's database). On the first run it asks for a login (set-auth.sh;
 # add more logins with it later). Needs sudo and docker.
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-export GATEWAY_DOMAIN="${GATEWAY_DOMAIN:-bos.home.arpa}"
+export GATEWAY_NAME="${GATEWAY_NAME:-bos}"
+export GATEWAY_DOMAIN="${GATEWAY_DOMAIN:-$GATEWAY_NAME.home.arpa}"
 export OFFSET="${OFFSET:-1000}" PORTAL_PORT="${PORTAL_PORT:-8360}" POLICY="${POLICY:-one_factor}"
-CERT_DIR=/etc/caddy/gateway-bos
+CERT_DIR="/etc/caddy/gateway-$GATEWAY_NAME"
 CONFIG_DIR="$CERT_DIR/authelia"
-DATA_DIR=/var/lib/gateway-bos-authelia
+DATA_DIR="/var/lib/gateway-$GATEWAY_NAME-authelia"
 CADDYFILE=/etc/caddy/Caddyfile
 
 if ! command -v caddy >/dev/null; then

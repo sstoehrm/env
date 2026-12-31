@@ -10,15 +10,16 @@
 # both, and is published on 127.0.0.1:$AUTHELIA_PORT only: Docker-published
 # ports bypass ufw, and Caddy is what wraps Authelia in TLS.
 #
-# Env: CONFIG_DIR, DATA_DIR, AUTHELIA_PORT (default 9091), RUN_AS (uid:gid,
+# Env: GATEWAY_NAME (default bos; names the container and default folders),
+# CONFIG_DIR, DATA_DIR, AUTHELIA_PORT (default 9091), RUN_AS (uid:gid,
 # default caddy's).
 
 set -euo pipefail
 
 IMAGE=authelia/authelia:4.39.28
-NAME=gateway-bos-authelia
-CONFIG_DIR="${CONFIG_DIR:-/etc/caddy/gateway-bos/authelia}"
-DATA_DIR="${DATA_DIR:-/var/lib/gateway-bos-authelia}"
+NAME="gateway-${GATEWAY_NAME:-bos}-authelia"
+CONFIG_DIR="${CONFIG_DIR:-/etc/caddy/gateway-${GATEWAY_NAME:-bos}/authelia}"
+DATA_DIR="${DATA_DIR:-/var/lib/$NAME}"
 AUTHELIA_PORT="${AUTHELIA_PORT:-9091}"
 
 if [[ -z "${RUN_AS:-}" ]]; then

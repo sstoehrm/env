@@ -10,7 +10,7 @@
 
 set -euo pipefail
 
-host="${1:-${GATEWAY_DOMAIN:-bos.home.arpa}}"
+host="${1:-${GATEWAY_DOMAIN:-${GATEWAY_NAME:-bos}.home.arpa}}"
 offset="${OFFSET:-1000}"
 
 # the game leaves its URL and folder in files of the same form; one that was
