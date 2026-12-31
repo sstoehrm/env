@@ -8,16 +8,20 @@ mkdir -p "$local_bin"
 
 odin_dir="$HOME/.local/odin"
 odin_tag="$(github_latest_tag odin-lang/Odin)"
-odin_have="$("$odin_dir/odin" version 2>/dev/null || true)"
+# Stamped, because `odin version` need not match the tag: dev-2026-12a reports
+# itself as dev-2026-12-nightly.
+odin_stamp="$odin_dir/.odin-version"
 
-if [[ $odin_have == *"$odin_tag"* ]]; then
+if [[ -x $odin_dir/odin && "$(cat "$odin_stamp" 2>/dev/null)" == "$odin_tag" ]]; then
   skip "odin $odin_tag already installed"
 else
   info "installing odin $odin_tag"
+  # Looked up, not built from the tag: dev-2026-12a shipped its files as
+  # odin-linux-amd64-dev-2026-12a-christmas.tar.gz.
+  odin_url="$(github_asset_url odin-lang/Odin "$odin_tag" '^odin-linux-amd64-.*\.tar\.gz$')"
   rm -rf "$odin_dir"
-  extract_to "$odin_dir" \
-    "https://github.com/odin-lang/Odin/releases/download/$odin_tag/odin-linux-amd64-$odin_tag.tar.gz" \
-    --strip-components=1
+  extract_to "$odin_dir" "$odin_url" --strip-components=1
+  printf '%s' "$odin_tag" >"$odin_stamp"
   ok "odin $odin_tag installed"
 fi
 

@@ -154,6 +154,16 @@ github_latest_tag() {
   curl -fsSL "https://api.github.com/repos/$1/releases/latest" | jq -r '.tag_name'
 }
 
+# github_asset_url <owner/repo> <tag> <name-regex> — download URL of the first
+# matching asset. For projects whose asset names don't always follow the tag.
+github_asset_url() {
+  local url
+  url="$(curl -fsSL "https://api.github.com/repos/$1/releases/tags/$2" |
+    jq -r --arg re "$3" 'first(.assets[] | select(.name | test($re)) | .browser_download_url) // empty')"
+  [[ -n $url ]] || die "no asset matching /$3/ in $1 $2"
+  printf '%s\n' "$url"
+}
+
 # extract_to <dest-dir> <url> — handles .zip, .tar.gz, .tar.xz.
 # Extra args after the url are passed to tar (e.g. --strip-components=1).
 #
